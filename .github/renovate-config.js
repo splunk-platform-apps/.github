@@ -66,7 +66,7 @@ module.exports = {
                 '/^\\.github/workflows/.+\\.ya?ml$/'
             ],
             matchStrings: [
-                "-\s+['\"]?(?<currentValue>[^'\"\s]+)['\"]?\s+#\s*renovate:\s*datasource=(?<datasource>\S+)\s+depName=(?<depName>\S+)"
+                "^\\s*-\\s+['\\\"]?(?<currentValue>[^'\\\"\\s]+)['\\\"]?\\s+#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*$"
             ],
             // depNameTemplate: '{{depName}}',
             versioningTemplate: 'docker'
@@ -76,18 +76,6 @@ module.exports = {
     // Package rules
     // !! Evaluated **in order**: later rules override earlier ones for overlapping matches !!
     packageRules: [
-        {
-            description: "Auto-update 9.3.x patches only",
-            matchDatasources: [ "docker" ],
-            matchPackageNames: [ "splunk/splunk" ],
-            matchCurrentVersion: "/^9\\.3\\./",
-            allowedVersions: "9.3.x",
-            automerge: true,
-            automergeType: "pr",
-            platformAutomerge: true,
-            minimumReleaseAge: "3 days",  // Wait for stability
-            groupName: "Splunk 9.3.x Patches"
-        },
         {
             description: "Auto-update 9.4.x patches only",
             matchDatasources: [ "docker" ],
@@ -109,6 +97,72 @@ module.exports = {
             minimumReleaseAge: "3 days",
             labels: [ 'dependency-update', 'needs-review' ],
             groupName: "Splunk 9.4.x Major/Minor Available"
+        },
+        {
+            description: "Auto-update 10.0.x patches only",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            matchCurrentVersion: "/^10\\.0\\./",
+            matchUpdateTypes: ["patch"],
+            automerge: true,
+            automergeType: "pr",
+            platformAutomerge: true,
+            minimumReleaseAge: "3 days",
+            groupName: "Splunk 10.0.x Patches"
+        },
+        {
+            description: "Notify 10.0.x minor/major updates availability",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            matchCurrentVersion: "/^10\\.0\\./",
+            matchUpdateTypes: ["minor", "major"],
+            minimumReleaseAge: "3 days",
+            labels: ["dependency-update", "needs-review"],
+            groupName: "Splunk 10.0.x Major/Minor Available"
+        },
+        {
+            description: "Auto-update 10.2.x patches only",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            matchCurrentVersion: "/^10\\.2\\./",
+            matchUpdateTypes: ["patch"],
+            automerge: true,
+            automergeType: "pr",
+            platformAutomerge: true,
+            minimumReleaseAge: "3 days",
+            groupName: "Splunk 10.2.x Patches"
+        },
+        {
+            description: "Notify 10.2.x minor/major updates availability",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            matchCurrentVersion: "/^10\\.2\\./",
+            matchUpdateTypes: ["minor", "major"],
+            minimumReleaseAge: "3 days",
+            labels: ["dependency-update", "needs-review"],
+            groupName: "Splunk 10.2.x Major/Minor Available"
+        },
+        {
+            description: "Auto-update 10.6.x patches only",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            matchCurrentVersion: "/^10\\.6\\./",
+            matchUpdateTypes: ["patch"],
+            automerge: true,
+            automergeType: "pr",
+            platformAutomerge: true,
+            minimumReleaseAge: "3 days",
+            groupName: "Splunk 10.6.x Patches"
+        },
+        {
+            description: "Notify 10.6.x minor/major updates availability",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            matchCurrentVersion: "/^10\\.6\\./",
+            matchUpdateTypes: ["minor", "major"],
+            minimumReleaseAge: "3 days",
+            labels: ["dependency-update", "needs-review"],
+            groupName: "Splunk 10.6.x Major/Minor Available"
         },
         // GitHub Actions specific
         {
