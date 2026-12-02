@@ -25,10 +25,9 @@ module.exports = {
     // Managers
     enabledManagers: [
         'github-actions',
-        // 'docker',
         'npm',
         "pre-commit",
-        'regex'
+        'custom.regex'
     ],
 
     // Global settings
@@ -59,16 +58,17 @@ module.exports = {
     // Allow the following setting only for testing purposes
     // recreateClosed: true,
 
-    regexManagers: [
+    customManagers: [
         {
+            customType: 'regex',
             description: 'Detect Docker images in GitHub Actions matrix with renovate comments',
             managerFilePatterns: [
                 '/^\\.github/workflows/.+\\.ya?ml$/'
             ],
             matchStrings: [
-                "^\\s*-\\s+['\\\"]?(?<currentValue>[^'\\\"\\s]+)['\\\"]?\\s+#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*$"
+                // Renovate scans the whole file, so match the start of each matrix line explicitly.
+                /(?:^|\r?\n)[ \t]*-[ \t]+['"]?(?<currentValue>[^'"\s]+)['"]?[ \t]+#[ \t]*renovate:[ \t]*datasource=(?<datasource>\S+)[ \t]+depName=(?<depName>\S+)/.source
             ],
-            // depNameTemplate: '{{depName}}',
             versioningTemplate: 'docker'
         }
     ],
@@ -76,6 +76,12 @@ module.exports = {
     // Package rules
     // !! Evaluated **in order**: later rules override earlier ones for overlapping matches !!
     packageRules: [
+        {
+            description: "Propose Splunk patches separately from minor upgrades",
+            matchDatasources: ["docker"],
+            matchPackageNames: ["splunk/splunk"],
+            separateMinorPatch: true
+        },
         {
             description: "Auto-update 9.4.x patches only",
             matchDatasources: [ "docker" ],
