@@ -107,6 +107,18 @@ On each tag push, the following checks will be executed before releasing a new v
 - **Compatibility Tests**: Validates app installation against multiple Splunk distros
 - **Release Notes Validation**: Checks whether the `CHANGELOG.md` file has been populated with latest info - [guidelines](https://github.com/splunk-platform-apps/.github/blob/main/.github/DEV_WORKFLOW.md#changelog)
 
+### Splunkbase Publication
+
+App maintainers can opt in to automatic Splunkbase uploads from published GitHub releases. The shared workflow downloads the release package and verifies its GitHub asset digest when available. After Splunkbase validates the package, the workflow syncs the GitHub release description and any configured Splunk including CIM compatibility.
+
+:point_right: App maintainers manage public visibility in Splunkbase.
+
+To opt in, app maintainers shall:
+
+1. Add a `.splunkbase` file to the root of the app's default branch. Set `SPLUNKBASE_ID` to the numeric listing ID and add compatibility settings as needed. Publication is skipped if the file or ID is missing. [Configuration reference](../actions/splunkbase-upload/README.md#splunkbase-configuration)
+1. Call the [reusable workflow](./workflows/reusable-splunkbase-release.yml) from the app repository. Pass the published release tag as `tag` and explicitly map the `SPLUNKBASE_USERNAME` and `SPLUNKBASE_PASSWORD` Actions secrets. Use a Splunk account with edit access to the listing.
+1. Attach exactly one matching app package before publishing the GitHub release. For example, tag `v2.1.0` expects a package whose filename ends in `-2.1.0.tar.gz`.
+
 ## Code Owners
 To ensure code that lives in the repositories is not abandoned, all Splunk Apps and Add-Ons added are required to have a code owner. A code owner is responsible for the Splunk App / Add-On hosted within a repository.
 This status is identified in the CODEOWNERS file. That responsibility includes maintaining the app, triaging and responding to issues, reviewing pull requests and releasing the app itself as described [below](#responsibilities).

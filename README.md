@@ -20,6 +20,7 @@ The `actions` folder contains the GitHub actions available for usage into CI wor
 
 - :construction: [Gold Standard Assessment](./actions/goldstandard/README.md)
 - :construction: [Splunk App Detector](./actions/splunk-apps-detector/README.md)
+- [Splunkbase Release Upload](./actions/splunkbase-upload/README.md)
 
 ## Admin Operations
 

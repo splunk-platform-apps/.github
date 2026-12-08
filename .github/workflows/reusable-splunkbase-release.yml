@@ -1,0 +1,128 @@
+name: Publish Splunk app release to Splunkbase
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Published GitHub release tag (e.g. v2.1.0)
+        required: true
+        type: string
+    # Callers forward organization secrets granted to their repo, or their own repo secrets.
+    secrets:
+      SPLUNKBASE_USERNAME:
+        required: true
+      SPLUNKBASE_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the caller's default branch
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Check Splunkbase configuration
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f .splunkbase ]]; then
+            echo "::notice::Skipping Splunkbase publication because .splunkbase is missing."
+            exit 0
+          fi
+
+          unset SPLUNKBASE_ID
+          source .splunkbase
+          app_id="${SPLUNKBASE_ID:-}"
+
+          if [[ ! "$app_id" =~ [^[:space:]] ]]; then
+            echo "::notice::Skipping Splunkbase publication because SPLUNKBASE_ID is unset or blank."
+            exit 0
+          fi
+
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch GitHub release package and description
+        id: release
+        if: steps.config.outputs.configured == 'true'
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a GitHub release tag in X.Y.Z or vX.Y.Z format."
+            exit 1
+          fi
+
+          release_dir="$(mktemp -d)"
+          release_json="$release_dir/release.json"
+          package_suffix="-$version.tar.gz"
+
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json body,assets,isDraft > "$release_json"
+
+          if ! test "$(jq -r '.isDraft' "$release_json")" = "false"; then
+            echo "::error::Expected a published GitHub release."
+            exit 1
+          fi
+
+          assets="$(jq -r '.assets[] | [.state, .name, .digest] | @tsv' "$release_json")"
+          packages=()
+          digest=""
+          while IFS=$'\t' read -r state name asset_digest; do
+            if [[ "$state" == uploaded && "$name" == *"$package_suffix" ]]; then
+              packages+=("$name")
+              digest="$asset_digest"
+            fi
+          done <<< "$assets"
+
+          if ! test "${#packages[@]}" = "1"; then
+            echo "::error::Expected exactly one uploaded $package_suffix asset."
+            exit 1
+          fi
+
+          package="${packages[0]}"
+          if [[ ! "$package" =~ ^[a-zA-Z0-9_.-]+$ ]]; then
+            echo "::error::The GitHub release package has an unsupported filename."
+            exit 1
+          fi
+
+          package_path="$release_dir/$package"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$package" --dir "$release_dir"
+
+          if [[ -n "$digest" ]]; then
+            checksum="$(sha256sum "$package_path")"
+            if [[ "$digest" != "sha256:${checksum%% *}" ]]; then
+              echo "::error::The downloaded package does not match the GitHub asset checksum."
+              exit 1
+            fi
+          fi
+
+          notes_path="$release_dir/notes.md"
+          jq -j '.body // ""' "$release_json" > "$notes_path"
+          printf 'version=%s\npackage=%s\nnotes=%s\n' \
+            "$version" "$package_path" "$notes_path" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Splunkbase and sync release metadata
+        if: steps.config.outputs.configured == 'true'
+        # Update the v1 tag to include this action before callers use the workflow.
+        uses: splunk-platform-apps/.github/actions/splunkbase-upload@v1
+        with:
+          config-path: .splunkbase
+          release-version: ${{ steps.release.outputs.version }}
+          package-path: ${{ steps.release.outputs.package }}
+          notes-path: ${{ steps.release.outputs.notes }}
+        env:
+          SPLUNKBASE_USERNAME: ${{ secrets.SPLUNKBASE_USERNAME }}
+          SPLUNKBASE_PASSWORD: ${{ secrets.SPLUNKBASE_PASSWORD }}
