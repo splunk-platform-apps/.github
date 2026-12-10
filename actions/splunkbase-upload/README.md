@@ -6,13 +6,13 @@ This composite action uploads a packaged Splunk app to Splunkbase. After Splunkb
 
 ### Credentials
 
-Provide `SPLUNKBASE_USERNAME` and `SPLUNKBASE_PASSWORD` for a Splunk account with edit access to the listing. Store them as GitHub Actions organization secrets granted to the calling repository or as repository secrets. When calling the reusable workflow, explicitly map both named secrets in the calling job's `secrets:` block.
+Use a Splunk account with edit access to the listing. For the reusable workflow, add the credentials to the app repository's `splunkbase` environment as `SPLUNKBASE_FS_USERNAME` and `SPLUNKBASE_FS_PASSWORD`. Explicitly map both names in the calling job's `secrets:` block.
 
 ### Publish from a GitHub release
 
 Use the reusable Splunkbase release workflow to publish from a GitHub release. It checks out the caller's default branch for `.splunkbase`, downloads the package for the supplied tag, verifies its GitHub asset digest when available, and uses the release description as the notes.
 
-The workflow finishes successfully without downloading or uploading anything if `.splunkbase` is missing or `SPLUNKBASE_ID` is unset or empty.
+The workflow skips the upload job and any environment approval if `.splunkbase` is missing or `SPLUNKBASE_ID` is unset or blank.
 
 ### Use the composite action directly
 

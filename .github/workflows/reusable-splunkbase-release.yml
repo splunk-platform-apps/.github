@@ -7,22 +7,26 @@ on:
         description: Published GitHub release tag (e.g. v2.1.0)
         required: true
         type: string
-    # Callers forward organization secrets granted to their repo, or their own repo secrets.
+    # Callers map both names. The caller's splunkbase environment can supply the values.
     secrets:
-      SPLUNKBASE_USERNAME:
+      SPLUNKBASE_FS_USERNAME:
         required: true
-      SPLUNKBASE_PASSWORD:
+      SPLUNKBASE_FS_PASSWORD:
         required: true
 
 permissions:
   contents: read
 
 jobs:
-  upload:
+  config:
+    name: Check Splunkbase configuration
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    outputs:
+      configured: ${{ steps.config.outputs.configured }}
+      commit: ${{ steps.checkout.outputs.commit }}
     steps:
       - name: Check out the caller's default branch
+        id: checkout
         uses: actions/checkout@v7
         with:
           repository: ${{ github.repository }}
@@ -50,9 +54,22 @@ jobs:
 
           echo "configured=true" >> "$GITHUB_OUTPUT"
 
+  upload:
+    needs: config
+    if: needs.config.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    environment: splunkbase
+    timeout-minutes: 20
+    steps:
+      - name: Check out the commit checked for Splunkbase configuration
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ needs.config.outputs.commit }}
+          persist-credentials: false
+
       - name: Fetch GitHub release package and description
         id: release
-        if: steps.config.outputs.configured == 'true'
         shell: bash
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -115,7 +132,6 @@ jobs:
             "$version" "$package_path" "$notes_path" >> "$GITHUB_OUTPUT"
 
       - name: Upload to Splunkbase and sync release metadata
-        if: steps.config.outputs.configured == 'true'
         # Update the v1 tag to include this action before callers use the workflow.
         uses: splunk-platform-apps/.github/actions/splunkbase-upload@v1
         with:
@@ -124,5 +140,5 @@ jobs:
           package-path: ${{ steps.release.outputs.package }}
           notes-path: ${{ steps.release.outputs.notes }}
         env:
-          SPLUNKBASE_USERNAME: ${{ secrets.SPLUNKBASE_USERNAME }}
-          SPLUNKBASE_PASSWORD: ${{ secrets.SPLUNKBASE_PASSWORD }}
+          SPLUNKBASE_USERNAME: ${{ secrets.SPLUNKBASE_FS_USERNAME }}
+          SPLUNKBASE_PASSWORD: ${{ secrets.SPLUNKBASE_FS_PASSWORD }}
