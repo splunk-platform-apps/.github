@@ -28,6 +28,7 @@ Your repository comes pre-configured with all necessary files and templates.
 * Add [documentation](#documentation) to your project by updating the `docs/readme.md` file provided in your repository
 * Understand usage and troubleshooting of provided [automation pipelines](https://github.com/splunk-platform-apps/.github/blob/main/.github/CONTRIBUTING.md#automated-checks)
 * Understand the [release process](https://github.com/splunk-platform-apps/.github/blob/main/.github/CONTRIBUTING.md#code-release)
+* If you maintain a Splunkbase listing, see the opt-in upload workflow. [Splunkbase publication](../.github/CONTRIBUTING.md#splunkbase-publication)
 
 ### Repository Structure
 
