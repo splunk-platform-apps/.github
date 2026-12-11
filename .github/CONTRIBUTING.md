@@ -97,7 +97,7 @@ Additionally, our CI/CD pipeline runs these checks on each pull request:
 - **Quality Assessment**: Verifies [Gold Standard](https://dev.splunk.com/enterprise/docs/planapps/splunk-add-on-gold-standard/) compatibility for add-ons and checks [documentation quality](https://github.com/splunk-platform-apps/.github/blob/main/documentation/DEV_GUIDELINES.md#quality-assessment)
 - **Readiness Assessment**: Verifies apps compliancy with our [conventions](.github/CONVENTIONS.md#code-and-style) for potential publication to Splunkbase
 
-Other OOB pipelines focus on the [documentation deployment](https://github.com/splunk-platform-apps/.github/blob/main/documentation/DEV_GUIDELINES.md#deployment) and the [Add-On release](#code-release).
+Other OOB pipelines focus on the [documentation deployment](https://github.com/splunk-platform-apps/.github/blob/main/documentation/DEV_GUIDELINES.md#deployment) as well as the Add-on [release](#code-release) and [publication to Splunkbase](#splunkbase-publication).
 
 ## Code Release
 On each tag push, the following checks will be executed before releasing a new version of the Add-On:
@@ -121,7 +121,7 @@ To opt in, app maintainers shall configure a `.splunkbase` file at the root of 
 > - `SPLUNKBASE_SPLUNK_VERSION` is a comma-separated list of Splunk versions.
 > - `SPLUNKBASE_SPLUNK_CIM_VERSION` is a comma-separated list of CIM versions. Leave it empty to omit CIM compatibility from the update.
 
-:point_right: To retry a failed upload or sync edited notes, maintainers can open the workflow under **Actions**, select **Run workflow**, and enter the published tag. If Splunkbase already has a package with the same checksum, the workflow updates its metadata using that upload.
+:point_right: To retry a failed upload or sync edited notes, maintainers can open the _Publish release to Splunkbase_ workflow under **Actions**, select **Run workflow**, and enter the published tag. If Splunkbase already has a package with the same checksum, the workflow updates its metadata using that upload.
 
 ## Code Owners
 To ensure code that lives in the repositories is not abandoned, all Splunk Apps and Add-Ons added are required to have a code owner. A code owner is responsible for the Splunk App / Add-On hosted within a repository.
