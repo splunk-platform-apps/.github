@@ -113,11 +113,15 @@ App maintainers can opt in to automatic Splunkbase uploads from published GitHub
 
 :point_right: App maintainers manage public visibility in Splunkbase.
 
-To opt in, app maintainers shall:
+To opt in, app maintainers shall configure a `.splunkbase` file at the root of the app's default branch. Set `SPLUNKBASE_ID` to the numeric listing ID and add compatibility settings as needed. Publication is skipped if the file or ID is missing.
 
-1. Add a `.splunkbase` file to the root of the app's default branch. Set `SPLUNKBASE_ID` to the numeric listing ID and add compatibility settings as needed. Publication is skipped if the file or ID is missing. [Configuration reference](../actions/splunkbase-upload/README.md#splunkbase-configuration)
-1. Call the [reusable workflow](./workflows/reusable-splunkbase-release.yml) from the app repository. Pass the published release tag as `tag` and explicitly map `SPLUNKBASE_FS_USERNAME` and `SPLUNKBASE_FS_PASSWORD`.
-1. Attach exactly one matching app package before publishing the GitHub release. For example, tag `v2.1.0` expects a package whose filename ends in `-2.1.0.tar.gz`.
+> The `.splunkbase` file uses a `KEY=value` format.
+>
+> - `SPLUNKBASE_ID` is the numeric app listing ID.
+> - `SPLUNKBASE_SPLUNK_VERSION` is a comma-separated list of Splunk versions.
+> - `SPLUNKBASE_SPLUNK_CIM_VERSION` is a comma-separated list of CIM versions. Leave it empty to omit CIM compatibility from the update.
+
+:point_right: To retry a failed upload or sync edited notes, maintainers can open the workflow under **Actions**, select **Run workflow**, and enter the published tag. If Splunkbase already has a package with the same checksum, the workflow updates its metadata using that upload.
 
 ## Code Owners
 To ensure code that lives in the repositories is not abandoned, all Splunk Apps and Add-Ons added are required to have a code owner. A code owner is responsible for the Splunk App / Add-On hosted within a repository.
