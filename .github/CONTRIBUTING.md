@@ -3,7 +3,6 @@
 Thank you for considering spending your time contributing. Whether you're interested in bug-hunting, documentation, or creating entirely new apps, this document will help and guide you through the process.
 
 If you've stumbled upon the site but don't know who or what we are, please check out the links below:
-
 - [Splunk!](https://www.splunk.com/)
 - [Splunk Developer Program](https://dev.splunk.com/)
 - Info on [Splunk Apps and Add-ons](https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/9.3/meet-splunk-apps/apps-and-add-ons)
@@ -11,59 +10,57 @@ If you've stumbled upon the site but don't know who or what we are, please check
 ---
 
 ## First Steps
-
 Make sure you have a [GitHub Account](https://www.github.com)
-
 - Make sure you know how Git works.
-  - [Git Book](https://git-scm.com/book/en/v2)
-  - [Git Handbook](https://guides.github.com/introduction/git-handbook/)
-  - [GitHub Git Guide](https://help.github.com/en/articles/git-and-github-learning-resources)
-  - [Git Workflow](https://guides.github.com/introduction/flow/)
-  - [Git Visualization](http://git-school.github.io/visualizing-git/) -&gt; Super cool!
+    - [Git Book](https://git-scm.com/book/en/v2)
+    - [Git Handbook](https://guides.github.com/introduction/git-handbook/)
+    - [GitHub Git Guide](https://help.github.com/en/articles/git-and-github-learning-resources)
+    - [Git Workflow](https://guides.github.com/introduction/flow/)
+    - [Git Visualization](http://git-school.github.io/visualizing-git/) -> Super cool!
 
 ## Project Details
-
 To successfully contribute, you should spend a little time familiarizing yourself with the following key topics.
 
 - [Coding & Conventions](./CONVENTIONS.md) - How we expect to see code formatted and apps named
 - [Various Types of Apps](./TYPES_OF_SUPPORT.md) - Definitions and differences
 - [Typical developer workflow](./DEV_WORKFLOW.md) - Configuring your dev environment
 
+
 # High Level Contribution Overview
-
 ## Contributing Bug-fixes
-
 If you've found a bug and wish to fix it, the first thing to do is
 
 1. [Fork](https://guides.github.com/activities/forking/) the app repo that you
 are looking to contribute to.
-2. Install [pre-commit](https://pre-commit.com/#install) on your system, if not already installed, and then run `pre-commit install` while inside the app repo. *Note: This step is not required, but **strongly** recommended! It will allow you to catch issues before even pushing any code.*
-3. Create a branch.
-4. Make your changes on your branch.
-5. Thoroughly test your changes. See the [Automated Checks](#automated-checks) section for information about basic automated checks we provide for all apps.
-6. Open a [pull request](https://help.github.com/articles/using-pull-requests/) to the `main` branch of the app repo, giving edit access to the maintainers of the repo. Please ensure your pull request adheres to the guidelines mentioned in [PULL REQUEST TEMPLATE](.github/pull_request_template.md).
+1. Install [pre-commit](https://pre-commit.com/#install) on your system, if not already installed, and then run `pre-commit install` while inside the app repo. _Note: This step is not required, but **strongly** recommended! It will allow you to catch issues before even pushing any code._
+1. Create a branch.
+1. Make your changes on your branch.
+1. Thoroughly test your changes. See the [Automated Checks](#automated-checks) section for information about basic automated checks we provide for all apps.
+1. Open a [pull request](https://help.github.com/articles/using-pull-requests/) to the `main` branch of the app repo, giving edit access to the maintainers of the repo. Please ensure your pull request adheres to the guidelines mentioned in [PULL REQUEST TEMPLATE](.github/pull_request_template.md).
 
 :point_right: **Important Notes** :point_left:
 
 1. Please check the **`Allow edits and access to secrets by maintainers`** box during your PR submission so that a developer can aid in the PR process.
-2. **One issue per branch**. We will **not** accept any Pull Requests that affect more than one App or addresses more than one Issue at a time.
+
+1. **One issue per branch**. We will **not** accept any Pull Requests that affect more than one App or addresses more than one Issue at a time.
 
 ## Contributing New Apps
 
 If you've created a brand new App and wish to contribute it, the steps to do so are as follows.
 
 1. Create a new [issue](https://github.com/splunk-platform-apps/.github/issues/new?template=component_request.yaml) in our `.github` repo to **request a new repository** to be created for your app.
-2. *Once your request is approved and a link to a new repository is shared* ([example](https://github.com/splunk-platform-apps/.github/issues/48#issuecomment-4277253883)), [fork](https://guides.github.com/activities/forking/) the project.
-3. Install [pre-commit](https://pre-commit.com/#install) on your system, if not already installed, and then run `pre-commit install` while inside the app repo.
+1. _Once your request is approved and a link to a new repository is shared_ ([example](https://github.com/splunk-platform-apps/.github/issues/48#issuecomment-4277253883)), [fork](https://guides.github.com/activities/forking/) the project.
+1. Install [pre-commit](https://pre-commit.com/#install) on your system, if not already installed, and then run `pre-commit install` while inside the app repo.
 
-   :point_right: This step is not required, but **strongly** recommended! It will allow you to catch issues before even pushing any code.
-4. Create a branch (following our [Conventions](.github/CONVENTIONS.md)).
-5. Push your app code to the branch you created.
-6. **Thoroughly** test your code for the new App. See the [Automated Checks](#automated-checks) section for information about basic automated checks we provide for all apps.
-7. Perform a [pull request](https://help.github.com/articles/using-pull-requests/) to the `main` branch of the app repo. Please ensure your pull request adheres to the guidelines mentioned in [PULL REQUEST TEMPLATE](.github/pull_request_template.md).
+    :point_right: This step is not required, but **strongly** recommended! It will allow you to catch issues before even pushing any code.
+
+1. Create a branch (following our [Conventions](.github/CONVENTIONS.md)).
+1. Push your app code to the branch you created.
+1. **Thoroughly** test your code for the new App. See the [Automated Checks](#automated-checks) section for information about basic automated checks we provide for all apps.
+1. Perform a [pull request](https://help.github.com/articles/using-pull-requests/) to the `main` branch of the app repo. Please ensure your pull request adheres to the guidelines mentioned in [PULL REQUEST TEMPLATE](.github/pull_request_template.md).
+
 
 ## Automated Checks
-
 By default we provide various automated checks you can leverage to test your changes automatically. These checks will be run whenever you push new commits to your pull request branch. The overall pass/fail result will appear as a green checkmark or red "x" to the right of commit in the pull request page. To view the detailed report you can do **ANY** of the following:
 
 - Click the checkmark or "x" and then click the "Details" link. **OR**
@@ -103,7 +100,6 @@ Additionally, our CI/CD pipeline runs these checks on each pull request:
 Other OOB pipelines focus on the [documentation deployment](https://github.com/splunk-platform-apps/.github/blob/main/documentation/DEV_GUIDELINES.md#deployment) and the [Add-On release](#code-release).
 
 ## Code Release
-
 On each tag push, the following checks will be executed before releasing a new version of the Add-On:
 
 - **Build**: Creates app package
@@ -120,11 +116,10 @@ App maintainers can opt in to automatic Splunkbase uploads from published GitHub
 To opt in, app maintainers shall:
 
 1. Add a `.splunkbase` file to the root of the app's default branch. Set `SPLUNKBASE_ID` to the numeric listing ID and add compatibility settings as needed. Publication is skipped if the file or ID is missing. [Configuration reference](../actions/splunkbase-upload/README.md#splunkbase-configuration)
-2. Call the [reusable workflow](./workflows/reusable-splunkbase-release.yml) from the app repository. Pass the published release tag as `tag` and explicitly map `SPLUNKBASE_FS_USERNAME` and `SPLUNKBASE_FS_PASSWORD`.
-3. Attach exactly one matching app package before publishing the GitHub release. For example, tag `v2.1.0` expects a package whose filename ends in `-2.1.0.tar.gz`.
+1. Call the [reusable workflow](./workflows/reusable-splunkbase-release.yml) from the app repository. Pass the published release tag as `tag` and explicitly map `SPLUNKBASE_FS_USERNAME` and `SPLUNKBASE_FS_PASSWORD`.
+1. Attach exactly one matching app package before publishing the GitHub release. For example, tag `v2.1.0` expects a package whose filename ends in `-2.1.0.tar.gz`.
 
 ## Code Owners
-
 To ensure code that lives in the repositories is not abandoned, all Splunk Apps and Add-Ons added are required to have a code owner. A code owner is responsible for the Splunk App / Add-On hosted within a repository.
 This status is identified in the CODEOWNERS file. That responsibility includes maintaining the app, triaging and responding to issues, reviewing pull requests and releasing the app itself as described [below](#responsibilities).
 
@@ -141,6 +136,7 @@ As a code owner you will be responsible for the following:
 - You will be expected to provide and keep the documentation of the app up to date.
 - You will be responsible for releasing new versions of the app.
 
+
 ### How to become a Code Owner
 
 Code ownership **must** be specified when a new repository is requested by opening [an Issue](https://github.com/splunk-platform-apps/.github/issues/new?template=component_request.yaml).
@@ -150,7 +146,6 @@ Multiple code owners can be specified as individual GitHub users.
 ### Removing / Transferring Code Ownership
 
 Code owners are expected to remove their ownership if they cannot fulfill their responsibilities anymore. To do so, open [an Issue](https://github.com/splunk-platform-apps/.github/issues/new?title=Edit+Code+Ownership&body=Please+transfer+ownership+of+repo+add_repo_name+to+add_new_user) requesting to either:
-
 - Transfer the code ownership to given user(s),
 - Remove the code ownership.
 
@@ -161,7 +156,6 @@ Do not forget to provide the name of the repository the request is referring to.
 :point_right: It is at the discretion of the organization administrators to decide if a repository shall be archived in case of inactivity greater than 1 year, during which time there are active Issues or Pull Requests to address.
 
 ## Dependency Updates
-
 This organization uses [Renovate](https://docs.renovatebot.com/) for automated dependency updates. PRs from Renovate are created automatically.
 
 - Review and approve Renovate PRs to trigger auto-merge whenever applicable
@@ -169,7 +163,6 @@ This organization uses [Renovate](https://docs.renovatebot.com/) for automated d
 - For more details, incl. organization-wide standards, see the [CONVENTIONS.md](https://github.com/splunk-platform-apps/.github/blob/main/.github/CONVENTIONS.md#renovate-automated-dependency-updates) file
 
 ## Legal Notice
-
 By submitting a Contribution to this Work, You agree that Your Contribution is made subject to the primary license in the Apache 2.0 license (found [here](https://www.apache.org/licenses/LICENSE-2.0.txt)). In addition, You represent that: (i) You are the copyright owner of the Contribution or (ii) You have the requisite rights to make the Contribution.
 
 ### Definitions:
