@@ -25,6 +25,8 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+The shared build uses the latest changelog entry as the GitHub release description. For apps that opt in, that description becomes the Splunkbase release notes as mentioned [here](./CONTRIBUTING.md#splunkbase-publication).
+
 ## Automated Cloud Vetting
 To maintain high standards of security, compliance, and quality, all repositories hosting Splunk Apps and Add-ons are subject to automated, regular cloud vetting.
 

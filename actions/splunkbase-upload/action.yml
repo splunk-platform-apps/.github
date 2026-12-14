@@ -1,0 +1,37 @@
+name: Upload release to Splunkbase
+description: Upload a local Splunk app package and sync its release notes and compatibility.
+
+inputs:
+  config-path:
+    description: Path to the app's .splunkbase config file
+    required: true
+  release-version:
+    description: Splunkbase release version in X.Y.Z format
+    required: true
+  package-path:
+    description: Path to the app package
+    required: true
+  notes-path:
+    description: Path to the Markdown release notes
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+
+    - name: Install HTTP client
+      shell: bash
+      run: python -m pip install requests
+
+    - name: Upload package and sync release metadata
+      shell: bash
+      env:
+        CONFIG_PATH: ${{ inputs.config-path }}
+        RELEASE_VERSION: ${{ inputs.release-version }}
+        PACKAGE_PATH: ${{ inputs.package-path }}
+        NOTES_PATH: ${{ inputs.notes-path }}
+      run: >-
+        python "$GITHUB_ACTION_PATH/upload_splunkbase_release.py"
+        --config "$CONFIG_PATH" --version "$RELEASE_VERSION"
+        --package "$PACKAGE_PATH" --notes "$NOTES_PATH"
