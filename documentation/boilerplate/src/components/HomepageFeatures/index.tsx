@@ -2,15 +2,29 @@ import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import styles from './styles.module.css';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import { useAllDocsData } from '@docusaurus/plugin-content-docs/client';
+import { useAllDocsData, type GlobalVersion } from '@docusaurus/plugin-content-docs/client';
 import Link from '@docusaurus/Link';
 
+type ReadmeModule = {
+  metadata?: { permalink: string };
+  toc?: { id: string; value: string }[];
+};
+
+declare const require: NodeRequire & {
+  context(directory: string, recursive: boolean, match: RegExp): {
+    (key: string): ReadmeModule;
+    keys(): string[];
+  };
+};
+
+// Some sites have no README. Load the top-level README when present so we can
+// use the heading IDs Docusaurus already computed for it.
+const readmeModules = require.context('@site/docs', false, /^\.\/readme\.mdx?$/i);
 
 const FeatureList = [
   {
     title: 'Getting Started',
-    keyword: 'getting_started',
-    to: '/docs',
+    keywords: ['getting started'],
     Svg: require('@site/static/img/rocket.svg').default,
     description: (
       <>Everything you need to  get up and running.</>
@@ -18,8 +32,6 @@ const FeatureList = [
   },
   {
     title: 'Releases',
-    keyword: 'releases',
-    to: '/docs',
     Svg: require('@site/static/img/megaphone.svg').default,
     description: (
       <>View the version history and detailed changelog.</>
@@ -27,8 +39,7 @@ const FeatureList = [
   },
   {
     title: 'Usage',
-    keyword: ['usage', 'configuration'],
-    to: '/docs',
+    keywords: ['usage', 'configuration'],
     Svg: require('@site/static/img/lightbulb.svg').default,
     description: (
       <>Learn how to set up and maximize this app.</>
@@ -36,8 +47,7 @@ const FeatureList = [
   },
   {
     title: 'Compatibility',
-    to: '/docs',
-    keyword: 'versions-supported',
+    keywords: ['versions supported'],
     Svg: require('@site/static/img/checkmark.svg').default,
     description: (
       <>Supported Splunk products, versions, platform requirements.</>
@@ -45,54 +55,55 @@ const FeatureList = [
   },
 ];
 
-function getCardLink(to, searchText, allDocsData){
-  // remove dashes, underscores, spaces from strings
-  const normalize = (str) =>
-    (str ?? '').toLowerCase().replace(/[-_\s]/g, '');
-
-  // keywords could be a single string OR an array — normalize to an array
-  const keywords = Array.isArray(searchText) ? searchText : [searchText];
-  const targets = keywords
-    .map(normalize)
-    .filter((t) => t.length > 0); // drop empties so we don't match everything
-
-  const allDocs = Object.values(allDocsData).flatMap((plugin) =>
-    Object.values(plugin.versions).flatMap((v) => v.docs)
-  );
-
-  // Find match on id (case-insensitive to be safe: readme / README)
-  const defaultDoc = allDocs.find(
-    (doc) => doc.id?.toLowerCase() === 'readme'
-  );
-
-  // Find match on path (keywords part of it)
-  const introDoc = targets.length === 0 ? undefined : allDocs.find((doc) => {
-        const docPath = normalize(doc.path);
-        return targets.some((t) => docPath.includes(t));
-      }
-    );
-  const anchorSource = Array.isArray(searchText) ? searchText[0] : searchText;
-  const anchor = (anchorSource ?? '').replaceAll('_', '-');
-
-  // Fallback is always /docs basically
-  return introDoc
-    ? `${introDoc.path}#${anchor}`
-    : (defaultDoc ? `${defaultDoc.path}#${anchor}` : to);
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[-_\s]/g, '');
 }
 
-function Feature({ title, Svg, description, to, keyword }) {
-  const allDocsData = useAllDocsData();
-  const { siteConfig } = useDocusaurusContext();
-  const { organizationName, projectName } = siteConfig;
-  const releasesUrl = `https://github.com/${organizationName}/${projectName}/releases`;
-
-  // Assigning links to each card
-  to = getCardLink(to, keyword, allDocsData);
-
-  if (title == 'Releases') {
-    to = releasesUrl;
+function getCardLink(keywords: string[], version?: GlobalVersion) {
+  if (!version) {
+    return '/docs';
   }
 
+  const { docs, mainDocId } = version;
+  const targets = keywords.map(normalize);
+
+  // Match the compiled README to a route in this version before using its headings.
+  const readme = readmeModules.keys().map(readmeModules).find(({ metadata }) =>
+    docs.some(({ path }) => path === metadata?.permalink),
+  );
+  const readmePath = readme?.metadata?.permalink ??
+    docs.find(({ id }) => id.toLowerCase() === 'readme')?.path;
+
+  // For a dedicated page, match its file or folder name or its custom URL slug.
+  // Check each keyword in order, with whole names before partial matches.
+  const pages = docs.filter(({ path }) => path !== readmePath).map(({ id, path }) => {
+    const slug = path.split('/').filter(Boolean).pop() ?? '';
+    return { path, names: [...id.split('/'), slug].map(normalize) };
+  });
+  for (const target of targets) {
+    const page = pages.find(({ names }) => names.includes(target)) ??
+      pages.find(({ names }) => names.some((name) => name.includes(target)));
+    if (page) {
+      return page.path;
+    }
+  }
+
+  // In a single-page README, link to a real heading, including custom IDs.
+  for (const target of targets) {
+    const heading = readme?.toc?.find(({ id, value }) =>
+      normalize(id) === target || normalize(value) === target,
+    );
+    if (readmePath && heading) {
+      return `${readmePath}#${encodeURIComponent(heading.id)}`;
+    }
+  }
+
+  // With no matching page or section, use the README or docs landing page.
+  const landingPage = docs.find(({ id }) => id === mainDocId);
+  return readmePath ?? landingPage?.path ?? docs[0]?.path ?? '/docs';
+}
+
+function Feature({ title, Svg, description, to }) {
   return (
     <div className={clsx('col col--6', styles.featureItem)}>
       <Link to={to} className={styles.card}>
@@ -109,6 +120,13 @@ function Feature({ title, Svg, description, to, keyword }) {
 }
 
 export default function HomepageFeatures(): JSX.Element {
+  const docsData = useAllDocsData();
+  const plugin = docsData.default ?? Object.values(docsData)[0];
+  const version = plugin?.versions.find(({ isLast }) => isLast) ?? plugin?.versions[0];
+  const { siteConfig } = useDocusaurusContext();
+  const { organizationName, projectName } = siteConfig;
+  const releasesUrl = `https://github.com/${organizationName}/${projectName}/releases`;
+
   return (
     <section className={styles.features}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
@@ -123,8 +141,13 @@ export default function HomepageFeatures(): JSX.Element {
 
       <div className="container">
         <div className="row">
-          {FeatureList.map((props, idx) => (
-            <Feature key={idx} {...props} />
+          {/* Releases has no docs keywords and links to the repository. */}
+          {FeatureList.map(({ keywords, ...feature }) => (
+            <Feature
+              key={feature.title}
+              {...feature}
+              to={keywords ? getCardLink(keywords, version) : releasesUrl}
+            />
           ))}
         </div>
       </div>
