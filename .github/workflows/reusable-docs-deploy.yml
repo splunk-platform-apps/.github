@@ -14,55 +14,40 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: website
+        shell: bash
     steps:
       # Checkout repo for docs and configs
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           path: current-repo
-      # Checkout repo for Docusaurus skeleton
+      # Use the docs tooling and boilerplate from this workflow's commit.
       - uses: actions/checkout@v7
         with:
-          repository: splunk-platform-apps/.github
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           path: dotgithub
+          sparse-checkout: documentation
 
-      - name: Assemble /website directory
-        working-directory: ${{ github.workspace }}
-        run: |
-          cp -r dotgithub/documentation/boilerplate ./website
-          rm -rf website/docs ./website/docusaurus.config.ts README.md .gitignore
-          mv current-repo/docs ./website/docs
-          cp current-repo/website/docusaurus.config.ts ./website/docusaurus.config.ts
-          # Rename package.json depending on repo name
-          REPO_NAME="${{ github.event.repository.name }}"
-
-          jq --arg name "$REPO_NAME" '.name = $name' ./website/package.json > tmp.json \
-            && mv tmp.json ./website/package.json
-
-          jq --arg name "$REPO_NAME" '.name = $name' ./website/package-lock.json > tmp.json \
-            && mv tmp.json ./website/package-lock.json
-
-          echo "Debugging /website dir content"
-          ls -la ./website
-          ls -la ./website/docs
+      - name: Assemble docs site
+        run: ./dotgithub/documentation/app-docs.sh sync current-repo
 
       - uses: actions/setup-node@v7
         with:
-          cache-dependency-path: website/package-lock.json
+          cache-dependency-path: current-repo/.docs_site/work/package-lock.json
           node-version: 26
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: ./dotgithub/documentation/app-docs.sh setup current-repo
 
       - name: Build website
-        run: npm run build
+        run: ./dotgithub/documentation/app-docs.sh build current-repo
 
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: website/build
+          path: current-repo/.docs_site/work/build
 
   deploy:
     name: Deploy to Github Pages
