@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Assemble a Docusaurus site from the shared template and an app's docs and
+# website overrides. Use this script to build the site locally or in CI and
+# to serve it for local preview.
 set -euo pipefail
 
 fail() {
