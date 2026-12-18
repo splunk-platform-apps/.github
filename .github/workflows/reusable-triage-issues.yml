@@ -19,12 +19,13 @@ jobs:
     steps:
       - name: Classify issue by template
         id: classify
+        env:
+          ISSUE_LABELS: ${{ inputs.issue_labels }}
         run: |
           # Convert input labels to lowercase for easier matching
-          labels="${{ inputs.issue_labels }}"
-          labels_lower=$(echo "$labels" | tr '[:upper:]' '[:lower:]')
+          labels_lower=$(echo "$ISSUE_LABELS" | tr '[:upper:]' '[:lower:]')
 
-          template=""
+          label=triage
           if echo "$labels_lower" | grep -qw "bug"; then
             echo "✅ 'bug' label found."
             echo "comment=👋 Thanks for reporting a bug! We will triage this issue and come back to you into 2-5 business days." >> $GITHUB_OUTPUT
@@ -32,10 +33,15 @@ jobs:
             echo "✅ 'enhancement' label found."
             echo "comment=🚀 Thanks for suggesting a new feature! We will triage this issue and come back to you into 2-5 business days." >> $GITHUB_OUTPUT
           else
-            echo "❌ Could not classify the template based on given labels: $labels"
-            exit 1
+            # Issues opened outside the forms may arrive without a template label.
+            label=invalid
+            template_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new/choose"
+            printf '%s %s %s\n' \
+              'comment=Thanks for opening this issue.' \
+              "Please [open a new issue using the appropriate template]($template_url) so we can triage your report promptly and effectively." \
+              'Thank you for your understanding and cooperation.' >> "$GITHUB_OUTPUT"
           fi
-          echo "labels=triage" >> $GITHUB_OUTPUT
+          echo "labels=$label" >> "$GITHUB_OUTPUT"
 
       - name: Add issue types
         uses: actions-ecosystem/action-add-labels@v1
@@ -49,3 +55,10 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           issue-number: ${{ inputs.issue_number }}
           body: ${{ steps.classify.outputs.comment }}
+
+      - name: Close issue after requesting a new submission
+        if: success() && steps.classify.outputs.labels == 'invalid'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --reason "not planned"
