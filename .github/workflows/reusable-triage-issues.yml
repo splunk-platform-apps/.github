@@ -43,17 +43,6 @@ jobs:
           fi
           echo "labels=$label" >> "$GITHUB_OUTPUT"
 
-      - name: Ensure needs-triage label exists
-        if: steps.classify.outputs.labels == 'needs-triage'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          label_endpoint="repos/$GITHUB_REPOSITORY/labels/needs-triage"
-          if ! gh api --silent "$label_endpoint" 2>/dev/null; then
-            gh label create needs-triage --repo "$GITHUB_REPOSITORY" --color fbca04 \
-              --description "Needs maintainer triage" || gh api --silent "$label_endpoint"
-          fi
-
       - name: Add issue types
         uses: actions-ecosystem/action-add-labels@v1
         with:
