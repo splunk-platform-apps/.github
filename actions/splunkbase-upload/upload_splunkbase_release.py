@@ -11,11 +11,13 @@ import time
 from pathlib import Path
 
 import requests
+from markdown_it import MarkdownIt
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 SPLUNK_LOGIN = "https://api.splunk.com/2.0/rest/login/splunk"
 SPLUNKBASE_API = "https://api.splunkbase.splunk.com/api/v2"
+BULLET_MARKER = re.compile(r"^([ \t]*(?:>[ \t]*)*)[-*](?=[ \t]|$)", re.MULTILINE)
 
 
 def load_config(path):
@@ -120,6 +122,24 @@ def upload_package(session, app, package):
         time.sleep(5)
 
 
+def release_notes_match(expected, actual):
+    if not isinstance(actual, str):
+        return False
+
+    expected = expected.rstrip("\r\n")
+    actual = actual.rstrip("\r\n")
+    if actual == expected:
+        return True
+
+    # Allow only bullet marker substitutions, then check that they preserve the
+    # rendered Markdown. A leading dash can also be literal text in a code block.
+    if BULLET_MARKER.sub(r"\1-", actual) != BULLET_MARKER.sub(r"\1-", expected):
+        return False
+
+    markdown = MarkdownIt()
+    return markdown.render(actual) == markdown.render(expected)
+
+
 def publish_release(app_id, version, package, digest, metadata, credentials):
     with request(requests, "Splunk login", "GET", SPLUNK_LOGIN, auth=credentials) as response:
         token = response.json()["data"]["token"]
@@ -151,7 +171,9 @@ def publish_release(app_id, version, package, digest, metadata, credentials):
             print(f"Splunkbase already has the GitHub package for {version}.")
 
         updated = splunkbase_api(session, "PUT", f"{app}/releases/{version}/", json=metadata)
-        if updated["name"] != version or updated.get("release_notes") != metadata["release_notes"]:
+        if updated["name"] != version or not release_notes_match(
+            metadata["release_notes"], updated.get("release_notes")
+        ):
             raise RuntimeError(
                 f"Splunkbase did not confirm the release notes update for {version}."
             )
