@@ -16,36 +16,62 @@ permissions:
 jobs:
   triage:
     runs-on: ubuntu-latest
+    concurrency:
+      group: shared-issue-triage-${{ inputs.issue_number }}
+      cancel-in-progress: false
     steps:
-      - name: Classify issue by template
+      - name: Classify issue by label
         id: classify
+        env:
+          ISSUE_LABELS: ${{ inputs.issue_labels }}
         run: |
-          # Convert input labels to lowercase for easier matching
-          labels="${{ inputs.issue_labels }}"
-          labels_lower=$(echo "$labels" | tr '[:upper:]' '[:lower:]')
-
-          template=""
-          if echo "$labels_lower" | grep -qw "bug"; then
-            echo "✅ 'bug' label found."
-            echo "comment=👋 Thanks for reporting a bug! We will triage this issue and come back to you into 2-5 business days." >> $GITHUB_OUTPUT
-          elif echo "$labels_lower" | grep -qw "enhancement"; then
-            echo "✅ 'enhancement' label found."
-            echo "comment=🚀 Thanks for suggesting a new feature! We will triage this issue and come back to you into 2-5 business days." >> $GITHUB_OUTPUT
+          labels_lower=$(printf '%s' "$ISSUE_LABELS" | tr '[:upper:]' '[:lower:]')
+          label=triage
+          if [[ ",$labels_lower," == *,bug,* ]]; then
+            comment='👋 Thanks for reporting a bug! We will triage this issue and come back to you into 2-5 business days.'
+          elif [[ ",$labels_lower," == *,enhancement,* ]]; then
+            comment='🚀 Thanks for suggesting a new feature! We will triage this issue and come back to you into 2-5 business days.'
           else
-            echo "❌ Could not classify the template based on given labels: $labels"
-            exit 1
-          fi
-          echo "labels=triage" >> $GITHUB_OUTPUT
+            label=needs-triage
+            comment='<!-- shared-triage:needs-triage -->
 
-      - name: Add issue types
-        uses: actions-ecosystem/action-add-labels@v1
+          Thanks for opening this issue. Please edit it to add any missing details so we can triage it.
+
+          - For a bug, include the app version, your Splunk version and environment, steps to reproduce, and what you expected versus what happened.
+          - For a feature request, describe your use case and the behavior you would like.'
+          fi
+          printf 'labels=%s\ncomment<<TRIAGE_COMMENT\n%s\nTRIAGE_COMMENT\n' "$label" "$comment" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare manual triage
+        if: steps.classify.outputs.labels == 'needs-triage'
+        id: fallback
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: |
+          label_endpoint="repos/$GITHUB_REPOSITORY/labels/needs-triage"
+          if ! gh api --silent "$label_endpoint" 2>/dev/null; then
+            # Another issue run can create the label between checking and creating it.
+            gh label create needs-triage --repo "$GITHUB_REPOSITORY" --color fbca04 \
+              --description 'Needs maintainer triage' || gh api --silent "$label_endpoint"
+          fi
+
+          comment_ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- shared-triage:needs-triage -->"))) | .id')
+          printf 'comment_id=%s\n' "${comment_ids%%$'\n'*}" >> "$GITHUB_OUTPUT"
+
+      - name: Add triage label
+        uses: actions-ecosystem/action-add-labels@18f1af5e3544586314bbe15c0273249c770b2daf # v1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          number: ${{ inputs.issue_number }}
           labels: ${{ steps.classify.outputs.labels }}
 
       - name: Comment on issue
-        uses: peter-evans/create-or-update-comment@v5
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           issue-number: ${{ inputs.issue_number }}
+          comment-id: ${{ steps.fallback.outputs.comment_id }}
+          edit-mode: replace
           body: ${{ steps.classify.outputs.comment }}
