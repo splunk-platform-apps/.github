@@ -34,7 +34,7 @@ jobs:
             echo "comment=🚀 Thanks for suggesting a new feature! We will triage this issue and come back to you into 2-5 business days." >> $GITHUB_OUTPUT
           else
             # Issues opened outside the forms may arrive without a template label.
-            label=needs-triage
+            label=invalid
             template_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new/choose"
             printf '%s %s %s\n' \
               'comment=Thanks for opening this issue.' \
@@ -57,7 +57,7 @@ jobs:
           body: ${{ steps.classify.outputs.comment }}
 
       - name: Close issue after requesting a new submission
-        if: success() && steps.classify.outputs.labels == 'needs-triage'
+        if: success() && steps.classify.outputs.labels == 'invalid'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ inputs.issue_number }}
