@@ -39,7 +39,7 @@ jobs:
             printf '%s %s %s\n' \
               'comment=Thanks for opening this issue.' \
               "Please [open a new issue using the appropriate template]($template_url) so we can triage your report promptly and effectively." \
-              'Thank you for your understanding.' >> "$GITHUB_OUTPUT"
+              'Thank you for your understanding and cooperation.' >> "$GITHUB_OUTPUT"
           fi
           echo "labels=$label" >> "$GITHUB_OUTPUT"
 
