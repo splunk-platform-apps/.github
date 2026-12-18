@@ -35,10 +35,11 @@ jobs:
           else
             # Issues opened outside the forms may arrive without a template label.
             label=needs-triage
+            template_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new/choose"
             printf '%s %s %s\n' \
-              'comment=Thanks for opening this issue! Please edit it to add any missing details.' \
-              'For bugs, include the app version, Splunk environment, steps to reproduce, and expected and actual behavior.' \
-              'For feature requests, describe your use case and desired behavior.' >> "$GITHUB_OUTPUT"
+              'comment=Thanks for opening this issue.' \
+              "Please [open a new issue using the appropriate template]($template_url) so we can triage your report promptly and effectively." \
+              'Thank you for your understanding.' >> "$GITHUB_OUTPUT"
           fi
           echo "labels=$label" >> "$GITHUB_OUTPUT"
 
@@ -65,3 +66,10 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           issue-number: ${{ inputs.issue_number }}
           body: ${{ steps.classify.outputs.comment }}
+
+      - name: Close issue after requesting a new submission
+        if: success() && steps.classify.outputs.labels == 'needs-triage'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --reason "not planned"
