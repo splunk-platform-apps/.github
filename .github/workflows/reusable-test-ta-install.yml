@@ -106,7 +106,7 @@ jobs:
       matrix:
         version:
           - 9.4.0  # renovate: datasource=docker depName=splunk/splunk
-          - 10.0.1 # renovate: datasource=docker depName=splunk/splunk
+          - 10.9.0 # renovate: datasource=docker depName=splunk/splunk
           - 10.2.0 # renovate: datasource=docker depName=splunk/splunk
           - 10.6.0 # renovate: datasource=docker depName=splunk/splunk
     services:
